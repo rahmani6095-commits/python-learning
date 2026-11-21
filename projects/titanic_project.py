@@ -217,3 +217,86 @@ loaded_model1=joblib.load("titanic1_model.pkl")
 prediction=loaded_model1.predict(x)
 print(prediction)
 # %%
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score,confusion_matrix,roc_curve,auc
+from sklearn.ensemble import RandomForestClassifier
+import joblib
+import matplotlib.pyplot as plt
+url=url="https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv"
+df=pd.read_csv(url)
+df=df.drop(columns="Cabin")
+df=df.dropna(subset="Embarked")
+df["Age"]=df["Age"].fillna(df["Age"].mean())
+df=df.drop(columns=["PassengerId","Name","Ticket"])
+df["Sex"]=df["Sex"].map({"male":0,"female":1})
+df["Embarked"]=df["Embarked"].map({"C":0,"Q":1,"S":2})
+df["FamilySize"]=df["SibSp"]+df["Parch"]+1
+df=df.drop(columns=["SibSp","Parch"])
+df["IsAlone"]=np.where(df["FamilySize"]==1,1,0)
+x=df.drop(columns="Survived")
+y=df["Survived"]
+x_train,x_test,y_train,y_test=train_test_split(x,y,test_size=.2,random_state=42)
+loaded_model=joblib.load("titanic1_model.pkl")
+y_probs=loaded_model.predict_proba(x_test)[:,1]
+fpr,tpr,thresholds=roc_curve(y_test,y_probs)
+roc_auc=auc(fpr,tpr)
+print(f"AUC: {roc_auc:.3f}")
+plt.figure(figsize=(8,6))
+plt.plot(fpr,tpr,color="darkorange",lw=2,label=f"roc curve (AUC= {roc_auc:.3f})")
+plt.plot([0,1],[0,1],color="navy",lw=2,linestyle="--",label="Random Guess")
+plt.xlim([0.0,1.0])
+plt.ylim([0.0,1.05])
+plt.xlabel("FPR")
+plt.ylabel("TPR")
+plt.title("ROC Curve-Titanic Model")
+plt.legend(loc="lower right")
+plt.grid(True)
+plt.show()
+
+
+
+# %%
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import roc_curve,auc
+import matplotlib.pyplot as plt
+import joblib
+url=url="https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv"
+df=pd.read_csv(url)
+df=df.drop(columns=["Name","Ticket","PassengerId","Cabin"])
+df.dropna(subset="Embarked")
+df["Age"]=df["Age"].fillna(df["Age"].median())
+df["FamilySize"]=df["SibSp"]+df["Parch"]
+df=df.drop(columns=["SibSp","Parch"])
+df["IsAlone"]=np.where(df["FamilySize"]==1,1,0)
+df["Sex"]=df["Sex"].map({"male":0,"female":1})
+df["Embarked"]=df["Embarked"].map({"C":0,"Q":1,"S":2})
+x=df.drop(columns="Survived")
+print(x)
+y=df["Survived"]
+x_train,x_test,y_train,y_test=train_test_split(x,y,test_size=.2,random_state=42)
+loaded_model=joblib.load("titanic1_model.pkl")
+y_probas=loaded_model.predict_proba(x_test)[:,1]
+fpr,tpr,thresholds=roc_curve(y_test,y_probas)
+roc_auc=auc(fpr,tpr)
+print(f"AUC= {roc_auc:.3f}")
+plt.figure(figsize=(8,6))
+plt.plot(fpr,tpr,lw=2,color="darkorange",label=f"ROC Curve (AUC={roc_auc:.3f})")
+plt.plot([0,1],[0,1],lw=2,color="navy",label="Guess Line")
+plt.xlim(0.0,1.0)
+plt.ylim(0.0,1.05)
+plt.legend(loc="lower right")
+plt.xlabel("FPR")
+plt.ylabel("TPR")
+plt.title("ROC Curve Titanic_model")
+plt.show()
+
+
+
+
+# %%
