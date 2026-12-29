@@ -116,3 +116,33 @@ x=np.array([[.2,.4,.3,.1]])
 model=SimpleNN()
 x_tensor=torch.FloatTensor(x)
 print(model(x_tensor))
+#%%
+import torch
+import torch.nn as nn
+criterion=nn.CrossEntropyLoss()
+logits=torch.tensor([[2.0,1.0,.1]])
+target=torch.tensor([0])
+loss1=criterion(logits,target)
+print(f"loss1={loss1}")
+target2=torch.tensor([2])
+loss2=criterion(logits,target2)
+print(f"loss2={loss2}")
+
+# %%
+import torch
+import torch.nn as nn
+criterion=nn.CrossEntropyLoss()
+logits=torch.tensor([[2,1.5,3]])
+target1=torch.tensor([1])
+loss1=criterion(logits,target1)
+print(f"loss1={loss1}")
+target2=torch.tensor([2])
+loss2=criterion(logits,target2)
+print(f"loss2={loss2}")
+
+# %%
+import torch
+x=torch.randn(1,4)
+print(x)
+
+# %%
